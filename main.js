@@ -223,8 +223,8 @@ function showUsageReminderNotification() {
     ? nativeImage.createFromPath(NOTIFICATION_ICON_PATH)
     : undefined;
   const notification = new Notification({
-    title: "Exploitative Leadership Detection Reminder",
-    body: "Time to review your communication trends in Exploitative Leadership Detection.",
+    title: "Exploitative Leadership Detection and Mitigation Tool Reminder",
+    body: "Time to review your communication trends in Exploitative Leadership Detection and Mitigation Tool.",
     icon,
     silent: false,
   });
@@ -509,7 +509,7 @@ ipcMain.handle("outlook:export-sent-pst", async (_event, payload = {}) => {
 });
 
 app.whenReady().then(() => {
-  app.setName("Exploitative Leadership Detection");
+  app.setName("Exploitative Leadership Detection and Mitigation Tool");
 
   if (process.platform === "win32") {
     app.setAppUserModelId("ExploitativeLeadershipDetection.Desktop");

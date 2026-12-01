@@ -270,7 +270,7 @@ app.post("/api/excel/upload", uploadExcel.single("file"), async (req, res) => {
     try {
       records = exporter.parseExcelRecords(tempPath);
     } catch (parseError) {
-      return res.status(400).json({ error: "That file could not be read as an Exploitative Leadership Detection Excel log." });
+      return res.status(400).json({ error: "That file could not be read as an Exploitative Leadership Detection and Mitigation Tool Excel log." });
     }
     if (!records.length) {
       return res.status(400).json({ error: "No email rows were found in that Excel file." });
@@ -413,7 +413,7 @@ app.get("/privacy", (req, res) => {
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", app: "Exploitative Leadership Detection Web", version: "1.0.1" });
+  res.json({ status: "ok", app: "Exploitative Leadership Detection and Mitigation Tool Web", version: "1.0.1" });
 });
 
 // Startup warm-up for Render spin-ups. Email records are read straight from
@@ -443,7 +443,7 @@ async function rehydrateFromFirebase() {
 // Start Server
 const server = app.listen(PORT, async () => {
   console.log(`=============================================`);
-  console.log(`🚀 Exploitative Leadership Detection Web running at: http://localhost:${PORT}`);
+  console.log(`🚀 Exploitative Leadership Detection and Mitigation Tool Web running at: http://localhost:${PORT}`);
   console.log(`🗄️  Storage: ${firebase.isConfigured() ? "Firebase (no local data files)" : "in-memory (Firebase not configured)"}`);
   if (firebase.isConfigured()) {
     console.log(`🔥 Firebase storage: Connected (${process.env.FIREBASE_PROJECT_ID || "Realtime DB"})`);
@@ -456,15 +456,15 @@ const server = app.listen(PORT, async () => {
 
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE") {
-    console.error(`\n❌ [Exploitative Leadership Detection Server] Port ${PORT} is already in use!`);
-    console.error(`   Another instance of Exploitative Leadership Detection or another process is running on this port.`);
+    console.error(`\n❌ [Exploitative Leadership Detection and Mitigation Tool Server] Port ${PORT} is already in use!`);
+    console.error(`   Another instance of Exploitative Leadership Detection and Mitigation Tool or another process is running on this port.`);
     console.error(`\n👉 To free up port ${PORT}, run this command in your terminal:`);
     console.error(`   kill -9 $(lsof -t -i:${PORT})`);
     console.error(`\n👉 Alternatively, start the server on a different port:`);
     console.error(`   PORT=3001 npm start\n`);
     process.exit(1);
   } else {
-    console.error("❌ [Exploitative Leadership Detection Server] Unexpected server error:", err);
+    console.error("❌ [Exploitative Leadership Detection and Mitigation Tool Server] Unexpected server error:", err);
     process.exit(1);
   }
 });

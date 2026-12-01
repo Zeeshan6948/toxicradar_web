@@ -291,6 +291,10 @@ function cacheDom() {
   elements.weeklyBalanceChart = document.getElementById("weekly-balance-chart");
   elements.weeklyBalanceEmpty = document.getElementById("weekly-balance-empty");
   elements.weeklyBalanceTooltip = document.getElementById("weekly-balance-tooltip");
+  elements.reportTabButtons = Array.from(document.querySelectorAll(".report-tab-btn"));
+  elements.sidebarTrainingBtn = document.getElementById("sidebar-training-btn");
+  elements.trainingBadgePill = document.getElementById("training-badge-pill");
+  elements.trainingModuleOptions = document.getElementById("training-module-options");
   elements.sidebarTrainingPanel = document.getElementById("sidebar-training-panel");
   elements.sidebarTrainingList = document.getElementById("sidebar-training-list");
   elements.trainingModal = document.getElementById("training-modal");
@@ -2895,12 +2899,8 @@ function switchView(viewName, period = "") {
   elements.reportsView.classList.toggle("active", showReports);
 
   for (const button of elements.navButtons) {
-    const matchesView = button.dataset.view === state.activeView;
-    const matchesPeriod = !period || button.dataset.period === period;
-    button.classList.toggle(
-      "active",
-      matchesView && (state.activeView === "overview" || state.activeView === "compose" || matchesPeriod)
-    );
+    const matchesView = button.dataset.view && button.dataset.view === state.activeView;
+    button.classList.toggle("active", Boolean(matchesView));
   }
 
   if (showReports && period) {
@@ -2924,21 +2924,24 @@ function switchView(viewName, period = "") {
   });
 }
 
+function syncReportTabs(period) {
+  const currentPeriod = period || elements.periodSelect?.value || "all";
+  if (elements.reportTabButtons) {
+    for (const tab of elements.reportTabButtons) {
+      const isActive = tab.dataset.reportPeriod === currentPeriod;
+      tab.classList.toggle("active", isActive);
+      tab.setAttribute("aria-selected", isActive ? "true" : "false");
+    }
+  }
+}
+
 function syncReportNavState(period) {
   for (const button of elements.navButtons) {
     const view = button.dataset.view;
-    const isOverview = view === "overview";
-    const isCompose = view === "compose";
-    const isActiveReport = view === "reports" && button.dataset.period === period;
-    button.classList.toggle(
-      "active",
-      isOverview
-        ? state.activeView === "overview"
-        : isCompose
-          ? state.activeView === "compose"
-          : isActiveReport
-    );
+    if (!view) continue;
+    button.classList.toggle("active", view === state.activeView);
   }
+  syncReportTabs(period);
 }
 
 function setControls() {
@@ -3670,8 +3673,6 @@ const FALLBACK_TRAINING_MODULES = [
 ];
 
 async function updateSidebarTrainingRecommendations(extraContext = {}) {
-  if (!elements.sidebarTrainingPanel || !elements.sidebarTrainingList) return;
-
   const rows = state.dashboardSummary.emails || [];
   const negativeRows = rows.filter(isNegativeSummaryRow);
   const totalEmails = rows.length;
@@ -3707,34 +3708,80 @@ async function updateSidebarTrainingRecommendations(extraContext = {}) {
 
   state.trainingModules = modules;
 
-  elements.sidebarTrainingList.innerHTML = modules
-    .slice(0, 3)
-    .map(
-      (m) => `
-        <div class="sidebar-training-card" data-training-id="${escapeHtml(m.id)}">
-          <div class="sidebar-training-card-header">
-            <span class="training-card-cat">${escapeHtml(m.category)}</span>
-            <span class="training-card-dur">${escapeHtml(m.duration)}</span>
-          </div>
-          <div class="training-card-title">${escapeHtml(m.title)}</div>
-          <button type="button" class="training-review-btn" data-training-review="${escapeHtml(m.id)}">
-            Review Module &rarr;
-          </button>
-        </div>
-      `
-    )
-    .join("");
+  const shouldRecommend = isEgoisticSkew || negativeScore >= 2 || (totalEmails > 0 && negativeCount > 0);
+  if (elements.trainingBadgePill) {
+    elements.trainingBadgePill.classList.toggle("hidden", !shouldRecommend);
+  }
 
-  elements.sidebarTrainingPanel.classList.remove("hidden");
+  if (elements.sidebarTrainingList) {
+    elements.sidebarTrainingList.innerHTML = modules
+      .slice(0, 3)
+      .map(
+        (m) => `
+          <div class="sidebar-training-card" data-training-id="${escapeHtml(m.id)}">
+            <div class="sidebar-training-card-header">
+              <span class="training-card-cat">${escapeHtml(m.category)}</span>
+              <span class="training-card-dur">${escapeHtml(m.duration)}</span>
+            </div>
+            <div class="training-card-title">${escapeHtml(m.title)}</div>
+            <button type="button" class="training-review-btn" data-training-review="${escapeHtml(m.id)}">
+              Review Module &rarr;
+            </button>
+          </div>
+        `
+      )
+      .join("");
+  }
+  if (elements.sidebarTrainingPanel) {
+    elements.sidebarTrainingPanel.classList.toggle("hidden", !shouldRecommend);
+  }
+
+  if (elements.trainingModal && !elements.trainingModal.classList.contains("hidden")) {
+    renderTrainingModuleOptions(state.selectedTrainingModule?.id || modules[0]?.id);
+  }
+}
+
+function renderTrainingModuleOptions(selectedId) {
+  if (!elements.trainingModuleOptions) return;
+  const modules = state.trainingModules && state.trainingModules.length > 0
+    ? state.trainingModules
+    : FALLBACK_TRAINING_MODULES;
+
+  const topRecId = modules[0]?.id;
+  const hasActiveRec = elements.trainingBadgePill && !elements.trainingBadgePill.classList.contains("hidden");
+
+  elements.trainingModuleOptions.innerHTML = modules
+    .map((m) => {
+      const isSelected = m.id === selectedId;
+      const isTopRec = m.id === topRecId && hasActiveRec;
+      return `
+        <button type="button" class="training-opt-card ${isSelected ? "active" : ""}" data-training-option="${escapeHtml(m.id)}" role="tab" aria-selected="${isSelected ? "true" : "false"}">
+          <div class="training-opt-header">
+            <span class="training-opt-cat">${escapeHtml(m.category)}</span>
+            ${isTopRec ? `<span class="training-opt-rec-badge">Recommended</span>` : ""}
+          </div>
+          <div class="training-opt-title">${escapeHtml(m.title)}</div>
+          <div class="training-opt-meta">${escapeHtml(m.duration)} &bull; Target: ${escapeHtml(m.targetDimension)}</div>
+        </button>
+      `;
+    })
+    .join("");
 }
 
 function openTrainingModal(moduleId) {
-  const mod = (state.trainingModules || []).find((m) => m.id === moduleId) ||
-              FALLBACK_TRAINING_MODULES.find((m) => m.id === moduleId) ||
+  const allModules = state.trainingModules && state.trainingModules.length > 0
+    ? state.trainingModules
+    : FALLBACK_TRAINING_MODULES;
+
+  const targetId = moduleId || state.selectedTrainingModule?.id || allModules[0]?.id;
+  const mod = allModules.find((m) => m.id === targetId) ||
+              FALLBACK_TRAINING_MODULES.find((m) => m.id === targetId) ||
               FALLBACK_TRAINING_MODULES[0];
   if (!mod) return;
 
   state.selectedTrainingModule = mod;
+
+  renderTrainingModuleOptions(mod.id);
 
   if (elements.trainingModalTitle) elements.trainingModalTitle.textContent = mod.title;
   if (elements.trainingModalCategory) elements.trainingModalCategory.textContent = mod.category;
@@ -4226,10 +4273,27 @@ function updateBiometricUI(data) {
 function bindEvents() {
   for (const button of elements.navButtons) {
     button.addEventListener("click", () => {
+      if (!button.dataset.view) return;
       if (button.dataset.view === "overview") {
         refreshDashboardInsightsFromExcel();
       }
       switchView(button.dataset.view, button.dataset.period || "");
+    });
+  }
+
+  if (elements.reportTabButtons) {
+    for (const tab of elements.reportTabButtons) {
+      tab.addEventListener("click", () => {
+        const period = tab.dataset.reportPeriod || "all";
+        elements.periodSelect.value = period;
+        handleFilterChange();
+      });
+    }
+  }
+
+  if (elements.sidebarTrainingBtn) {
+    elements.sidebarTrainingBtn.addEventListener("click", () => {
+      openTrainingModal();
     });
   }
 
@@ -4535,6 +4599,13 @@ function bindEvents() {
     const trainingBtn = target.closest("[data-training-review]");
     if (trainingBtn) {
       const moduleId = trainingBtn.getAttribute("data-training-review");
+      openTrainingModal(moduleId);
+      return;
+    }
+
+    const trainingOpt = target.closest("[data-training-option]");
+    if (trainingOpt) {
+      const moduleId = trainingOpt.getAttribute("data-training-option");
       openTrainingModal(moduleId);
       return;
     }

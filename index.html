@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Exploitative Leadership Detection</title>
+    <title>Exploitative Leadership Detection and Mitigation Tool</title>
     <link rel="stylesheet" href="style.css" />
     <script>
       (function () {
@@ -17,32 +17,21 @@
       <aside class="sidebar-nav">
         <div class="brand-block">
           <p class="eyebrow">Leadership Communication Lab</p>
-          <h1>Exploitative Leadership Detection</h1>
+          <h1>Exploitative Leadership Detection and Mitigation Tool</h1>
         </div>
 
         <nav class="nav-list">
-          <button class="nav-btn active" data-view="overview" data-period="">Overview</button>
-          <button class="nav-btn" data-view="compose" data-period="">New Message+</button>
-          <button class="nav-btn" data-view="reports" data-period="today">Daily Report</button>
-          <button class="nav-btn" data-view="reports" data-period="7">Weekly Report</button>
-          <button class="nav-btn" data-view="reports" data-period="30">Monthly Report</button>
-          <button class="nav-btn" data-view="reports" data-period="90">Yearly Report</button>
-          <button class="nav-btn" data-view="reports" data-period="all">Total History</button>
+          <button class="nav-btn active" data-view="overview">Overview</button>
+          <button class="nav-btn" data-view="compose">New Message+</button>
+          <button class="nav-btn" data-view="reports">Progress</button>
+          <button id="sidebar-training-btn" type="button" class="nav-btn training-nav-btn">
+            <span class="training-btn-label">🎓 Leadership Training</span>
+            <span id="training-badge-pill" class="training-badge-pill hidden">Rec</span>
+          </button>
           <button id="sidebar-guide-btn" type="button" class="nav-btn guide-nav-btn">
             <span class="guide-nav-icon">💡</span> Tool Guide & Graphs
           </button>
         </nav>
-
-        <div id="sidebar-training-panel" class="sidebar-training-panel hidden">
-          <div class="sidebar-training-head">
-            <span class="training-badge">Recommended</span>
-            <h3 class="training-title">Leadership Training</h3>
-            <p class="training-subtitle">Coaching modules based on detected patterns</p>
-          </div>
-          <div id="sidebar-training-list" class="sidebar-training-list">
-            <!-- Populated dynamically via JS -->
-          </div>
-        </div>
       </aside>
 
       <main class="workspace">
@@ -68,9 +57,6 @@
               <p class="hero-line">
                 Effective leaders typically use respectful and autonomy-supportive communication
               </p>
-              <button id="hero-guide-btn" type="button" class="hero-guide-btn">
-                <span class="guide-sparkle">ℹ️</span> How does this tool work & what are the graphs for?
-              </button>
             </div>
           </header>
 
@@ -282,9 +268,16 @@
 
         <section id="reports-view" class="workspace-view hidden">
           <header class="reports-head">
-            <div>
-              <p class="eyebrow red">Batch History</p>
+            <div class="reports-head-left">
+              <p class="eyebrow red">Progress & Analytics</p>
               <h2 id="reports-title">Total History</h2>
+            </div>
+            <div class="reports-tabs-bar" role="tablist" aria-label="Progress period tabs">
+              <button type="button" class="report-tab-btn" data-report-period="today" role="tab">Daily</button>
+              <button type="button" class="report-tab-btn" data-report-period="7" role="tab">Weekly</button>
+              <button type="button" class="report-tab-btn" data-report-period="30" role="tab">Monthly</button>
+              <button type="button" class="report-tab-btn" data-report-period="90" role="tab">Yearly</button>
+              <button type="button" class="report-tab-btn active" data-report-period="all" role="tab">Total History</button>
             </div>
           </header>
 
@@ -571,7 +564,7 @@
         <div class="modal-header">
           <div>
             <p class="eyebrow green">Interactive Knowledge Base & User Manual</p>
-            <h3 id="guide-modal-title">Exploitative Leadership Detection — Complete Guide</h3>
+            <h3 id="guide-modal-title">Exploitative Leadership Detection and Mitigation Tool — Complete Guide</h3>
           </div>
           <button class="modal-close-btn" type="button" data-close-modal="guide-modal" aria-label="Close guide modal">
             &times;
@@ -602,7 +595,7 @@
               <div class="guide-intro-badge">Core Mission</div>
               <h4>Empowering Leaders with Psychological Safety & Constructive Communication</h4>
               <p>
-                <strong>Exploitative Leadership Detection (ELD)</strong> is an AI-powered workplace communication coaching and organizational intelligence platform. It analyzes drafted messages, real-time writing, and historical mailbox archives to identify, explain, and de-escalate exploitative, self-centered, or manipulative communication patterns before they damage team trust.
+                <strong>Exploitative Leadership Detection and Mitigation Tool (ELD)</strong> is an AI-powered workplace communication coaching and organizational intelligence platform. It analyzes drafted messages, real-time writing, and historical mailbox archives to identify, explain, and de-escalate exploitative, self-centered, or manipulative communication patterns before they damage team trust.
               </p>
             </div>
 
@@ -957,6 +950,13 @@
         </div>
 
         <div class="training-modal-body">
+          <div class="training-modules-picker">
+            <span class="training-picker-label">Select Coaching Module:</span>
+            <div id="training-module-options" class="training-options-grid" role="tablist" aria-label="Leadership training modules">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
           <div class="training-meta-card">
             <span id="training-modal-category" class="training-category-pill">Servant Leadership</span>
             <span id="training-modal-duration" class="training-duration-pill">8 Min Read</span>
